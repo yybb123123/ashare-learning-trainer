@@ -1,0 +1,26 @@
+/* Shared learner-controlled typography. The root size is the single source of truth. */
+html{font-size:var(--study-font-size,18px)!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:1rem!important}
+h1,h2,h3,p,summary,label,button,a,li,td,th,.metric,.case,.task{overflow-wrap:anywhere}
+button,input,select,textarea{max-width:100%;min-width:0}
+button{white-space:normal}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:1rem}
+.study-font-bar{box-sizing:border-box;max-width:1240px;margin:10px auto;padding:10px 14px;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;color:#163c37;background:#e9f4ef;border:1px solid #b7d6ca;border-radius:10px;line-height:1.4;font-size:1rem}
+.study-font-bar .study-font-label{font-weight:700;flex:0 0 auto;color:#163c37}
+.study-font-bar .study-font-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.study-font-bar button,.study-font-bar select{font:inherit;min-height:44px;width:auto;min-width:44px;max-width:100%;padding:6px 10px;margin:0;border:1px solid #769d90;border-radius:7px;background:#fff;color:#163c37;cursor:pointer;white-space:normal}
+.study-font-bar button:disabled{opacity:.45;cursor:default}
+.study-font-bar button:focus-visible,.study-font-bar select:focus-visible{outline:3px solid #167e66;outline-offset:2px}
+.study-font-bar .study-font-status{font-size:.85rem;color:#335a50;flex-basis:100%;margin:0}
+html[data-study-large="true"] .grid,html[data-study-large="true"] .workspace,html[data-study-large="true"] .work{grid-template-columns:minmax(0,1fr)}
+html[data-study-large="true"] .metrics,html[data-study-large="true"] .fields,html[data-study-large="true"] .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-study-large="true"] .layout{display:block}
+html[data-study-large="true"] .layout aside{position:static;margin-bottom:12px}
+html[data-study-large="true"] .layout nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-study-large="true"] .head{flex-wrap:wrap}
+html[data-study-large="true"] .case,html[data-study-large="true"] .task{flex-wrap:wrap}
+html[data-study-large="true"] .case>span,html[data-study-large="true"] .task>span{flex-basis:100%}
+html[data-study-large="true"] .schedule-item{flex-wrap:wrap}
+html[data-study-large="true"] .tag{white-space:normal}
+@media(max-width:760px){.study-font-bar{margin:8px 10px;padding:8px 10px}.study-font-bar .study-font-controls{flex-basis:100%}html[data-study-large="true"] .metrics,html[data-study-large="true"] .fields,html[data-study-large="true"] .steps,html[data-study-large="true"] .layout nav{grid-template-columns:minmax(0,1fr)}html[data-study-large="true"] .stage-grid{grid-template-columns:minmax(0,1fr)}html[data-study-large="true"] .stage-head{flex-wrap:wrap}html[data-study-large="true"] .skip-actions{flex-wrap:wrap}}
+/* Keep chart geometry intact; reading controls and HTML numeric summaries scale. */
