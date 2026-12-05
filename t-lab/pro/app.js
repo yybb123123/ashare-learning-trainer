@@ -38,3 +38,6 @@ $('askQuantAI').onclick=()=>openTutor('research','review','当前回测摘要（
 
 window.caseMentor=TLabMentor.mount($('inlineMentor'),()=>{if(!current)return null;const locked=mode==='20题综合考试'&&!answered;$('askExamAI').disabled=locked;return {key:current.id,title:current.title,topic:current.id,locked,context:current.stem+(answered?'\n已揭示的答题反馈：'+$('feedback').innerText:'\n尚未作答；学习模式可以辅导，但不视为独立测验。'),offline:answered?current.explain:'先逐项排除与已知交易规则和风险管理冲突的选项。'}});
 window.mentorArchive=TLabMentor.dashboard($('mentorArchiveRoot'));
+
+if(location.hash==='#mentorArchive')tab('mentorArchive');
+window.addEventListener('hashchange',()=>{if(location.hash==='#mentorArchive')tab('mentorArchive')});
