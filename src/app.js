@@ -100,7 +100,7 @@ function renderDailySchedule(){
  target.innerHTML=dailySchedule.map((x,i)=>'<div class="schedule-item"><span class="schedule-time">'+esc(x.minutes)+'分钟</span><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.detail)+'</p></div></div>').join('');
 }
 renderDailySchedule();
-$('#nav').innerHTML=[['home','🏠 首页'],['plan','🗓️ 半年每日计划'],['jlaw','📉 J Law看图训练'],['lesson','📖 零基础课程'],['macro','📚 图表阅读课'],['daily','📅 每日大盘报告'],['market','📊 真实历史行情'],['watchlist','📈 我的股票'],['notes','📝 笔记与错题'],['account','☁️ 云端账号'],['ai','🤖 AI老师']].map(([id,t])=>'<button class="nav" data-page="'+id+'">'+t+'</button>').join('');
+$('#nav').innerHTML=[['home','学习首页'],['lesson','基础课程'],['notes','笔记与错题'],['plan','半年计划（选修）'],['jlaw','J Law看图训练'],['macro','宏观图表阅读'],['daily','每日大盘报告'],['market','真实历史行情'],['watchlist','自选观察'],['ai','AI导师'],['account','账号与备份']].map(([id,t])=>'<button class="nav" data-page="'+id+'">'+t+'</button>').join('');
 function show(id){for(const p of pages)$('#'+p).hidden=p!==id;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='plan')renderHalfYearPlan();if(id==='jlaw'){renderJLawGuide();renderJLawMethod();}if(id==='lesson')renderLesson();if(id==='daily')renderDailyMarket();if(id==='macro')renderMacroGuide();if(id==='notes')renderNotes();if(id==='watchlist')renderWatchlist();if(id==='account')renderAccount()}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-page]');if(b)show(b.dataset.page)};
 $('#resume').onclick=()=>{current=Math.max(0,lessons.findIndex(l=>l.id===state.lastLesson));show('lesson')};
@@ -195,4 +195,4 @@ $('#restoreCloud').onclick=async()=>{
  const p=data.payload;if(!p||typeof p!=='object'||!p.completed||!Array.isArray(p.mistakes)||!Array.isArray(p.decisions))return $('#backupStatus').textContent='云端数据格式异常';
  state={...fresh(),...p};save();renderAccount();$('#backupStatus').textContent='云端进度已恢复到本机';
 };
-progress();$('#saveState').textContent=state.updatedAt?'已读取本机学习进度（上次保存：'+new Date(state.updatedAt).toLocaleString('zh-CN')+'）；尚未云端同步':'尚无学习记录；完成答题后将自动保存在本机（尚未云端同步）';show('home');initCloud();
+progress();$('#saveState').textContent=state.updatedAt?'已读取本机学习进度（上次保存：'+new Date(state.updatedAt).toLocaleString('zh-CN')+'）；尚未云端同步':'尚无学习记录；完成答题后将自动保存在本机（尚未云端同步）';function guideRoute(){const hash=location.hash;const lesson=/^#lesson=(l\d{1,2})$/.exec(hash);if(lesson){const ix=lessons.findIndex(l=>l.id===lesson[1]);if(ix>=0){current=ix;show('lesson');return}}const page=/^#page=([a-z]+)$/.exec(hash);if(page&&pages.includes(page[1])){show(page[1]);return}show('home')}guideRoute();window.addEventListener('hashchange',guideRoute);initCloud();
