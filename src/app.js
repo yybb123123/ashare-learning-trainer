@@ -68,10 +68,6 @@ const explanations=[
 const fresh=()=>({completed:{},mistakes:[],notes:'',decisions:[],summaries:[],activeSession:null,watchlist:[],watchEntries:[],lastLesson:'l0',updatedAt:null});
 let state=fresh(),current=0,selected=-1,market=null,barIndex=0,cloud=null;
 try{const s=JSON.parse(localStorage.getItem('ashare_learning_v4'));if(s&&typeof s==='object')state={...fresh(),...s}}catch{}
-let largeText=localStorage.getItem('ashare_large_text')==='1';
-function setLargeText(on){largeText=on;document.documentElement.classList.toggle('large-text',on);$('#fontToggle').textContent=on?'恢复标准字体 A−':'字体放大 A+';$('#fontToggle').setAttribute('aria-pressed',String(on));try{localStorage.setItem('ashare_large_text',on?'1':'0')}catch{}}
-$('#fontToggle').onclick=()=>setLargeText(!largeText);
-setLargeText(largeText);
 function ensureSession(){if(!state.activeSession||!Array.isArray(state.activeSession.events))state.activeSession={startedAt:new Date().toISOString(),events:[]}}
 function logSession(event){ensureSession();state.activeSession.events.push({...event,at:new Date().toISOString()});save()}
 function renderSummaries(){
