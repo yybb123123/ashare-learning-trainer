@@ -37,7 +37,8 @@ $('askQuantAI').onclick=()=>openTutor('research','review','当前回测摘要（
 window.caseMentor=TLabMentor.mount($('inlineMentor'),()=>{if(!current)return null;const locked=mode==='20题综合考试'&&!answered;$('askExamAI').disabled=locked;return {key:current.id,title:current.title,topic:current.id,locked,context:current.stem+(answered?'\n已揭示的答题反馈：'+$('feedback').innerText:'\n尚未作答；学习模式可以辅导，但不视为独立测验。'),offline:answered?current.explain:'先逐项排除与已知交易规则和风险管理冲突的选项。'}});
 window.mentorArchive=TLabMentor.dashboard($('mentorArchiveRoot'));
 
-if(location.hash==='#mentorArchive')tab('mentorArchive');
-window.addEventListener('hashchange',()=>{if(location.hash==='#mentorArchive')tab('mentorArchive')});
+
 
 const generalMentor=TLabMentor.mount($('generalMentor'),()=>{const c=cases.find(x=>x.id===$('tutorCase').value);if(!c)return null;return {key:c.id,title:c.title,topic:c.id,context:c.stem,offline:c.explain}});$('tutorCase').onchange=()=>generalMentor.refresh(true);
+
+function guideRoute(){const match=/^#case=(P\d-\d)$/.exec(location.hash),c=match&&cases.find(x=>x.id===match[1]);if(c){start([c],'单案例');return}const name=location.hash.slice(1);if(['home','data','quant','teacher','exam','watch','mentorArchive'].includes(name))tab(name)}guideRoute();window.addEventListener('hashchange',guideRoute);
