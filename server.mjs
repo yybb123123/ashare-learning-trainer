@@ -1,6 +1,7 @@
 // Private static-site gateway for a single family account.
 // Deploy behind HTTPS (e.g. Zeabur). Never expose the application directly on a public static host.
 import http from 'node:http';
+import {tutor} from './tools/tutor.mjs';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
 import {timingSafeEqual} from 'node:crypto';
@@ -32,12 +33,13 @@ const server=http.createServer(async(req,res)=>{
   res.writeHead(401,{'WWW-Authenticate':'Basic realm="Private A-share Learning", charset="UTF-8"','Content-Type':'text/plain; charset=utf-8'});
   res.end('需要专用账号登录');return;
  }
+ if(req.url==='/api/tutor'){await tutor(req,res);return;}
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);res.end();return}
  try{
   const url=new URL(req.url,'http://localhost');
   const pathname=decodeURIComponent(url.pathname);
   if(pathname.includes('\\')||pathname.includes('\0'))throw Error('Invalid path');
-  const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+  const file=resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));
   if(!file.startsWith(root+sep))throw Error('Outside root');
   const blocked=['.git','.github','tools','tests','node_modules'];
   if(['server.mjs','package.json','package-lock.json','schema.sql'].includes(relativePath(file)))throw Error('Not public');
