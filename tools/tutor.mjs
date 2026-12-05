@@ -1,6 +1,6 @@
 import {cases} from '../t-lab/pro/cases.js';
 const slots=new Map();
-export const modes={explain:'用通俗中文解释定义、原因、限制，再给一个具体例子。',example:'用明确标为虚构的A股人民币数字举两个例子：一个成功，一个失败。列出可卖库存、成本和净损益；核对计算。',review:'解释错误思路，区分事实、推断、反证和更合理的做法；不把事后结果当成可预测信息。',socratic:'先问一个启发式问题，不直接给答案。根据学生后续回答逐步引导，直到学生理解。',compare:'用对照例子解释正T、反T、不交易的差异，包括费用、T+1、底仓损益和未成交风险。'};
+export const modes={explain:'用通俗中文解释定义、原因、限制，再给一个具体例子。',example:'用明确标为虚构的A股人民币数字举两个例子：一个成功，一个失败。列出可卖库存、成本和净损益；核对计算。',review:'解释错误思路，区分事实、推断、反证和更合理的做法；不把事后结果当成可预测信息。',socratic:'先问一个启发式问题，不直接给答案。根据学生后续回答逐步引导，直到学生理解。',compare:'用对照例子解释正T、反T、不交易的差异，包括费用、T+1、底仓损益和未成交风险。',summary:'仅依据已提供的实际问答记录，总结核心知识、明确出现的误区、仍待解决的问题、下一次复习任务。不得虚构学习成果；记录不足请说明。'};
 const topics={general:'A股学习自由答疑',t1:'普通A股T+1、底仓、可卖数量',cost:'佣金、税费、滑点、净收益',chart:'K线、成交量、VWAP与技术指标',risk:'仓位、趋势失效、跳空和拒单',research:'回测、样本外、过拟合、基准与风险'};
 function send(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
 export async function tutor(req,res,{key=process.env.DEEPSEEK_API_KEY,model=process.env.DEEPSEEK_MODEL||'deepseek-flash',fetcher=globalThis.fetch,now=Date.now}={}){
