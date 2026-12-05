@@ -26,7 +26,7 @@ export const standard={min:5,com:2.5,transfer:.1,slip:5,stamp:5};
 export function run(bars,opt={}){
  const cfg={strategy:'open',entry:1,target:1,stop:2,q:1000,capital:100000,base:6000,cost:standard,...opt};
  if(bars.length<2||!['open','ma','vwap','gap','wait'].includes(cfg.strategy)||![cfg.entry,cfg.target,cfg.stop,cfg.q,cfg.capital,cfg.base].every(Number.isFinite)||cfg.entry<=0||cfg.target<=0||cfg.stop<=0||cfg.q<100||cfg.q%100||cfg.base<0||cfg.base%100||cfg.capital<=0||Object.values(cfg.cost).some(x=>!Number.isFinite(x)||x<0))throw Error('参数错误');
- let cash=round(cfg.capital-cfg.base*bars[0].open),shares=cfg.base,avail=shares,baseCash=cash;if(cash<0)throw Error('底仓资金不足');
+ let cash=round(cfg.capital-cfg.base*bars[0].open),shares=cfg.base,avail=shares,baseCash=cash;if(cash<0)throw Error('底仓资金不足：本段首根开盘价 '+bars[0].open.toFixed(2)+' 元，10万元实验账户的底仓上限约 '+Math.floor(cfg.capital/bars[0].open/100)*100+' 股，请降低初始底仓股数后重新实验。');
  let prevDay='',opening=0,priorClose=null,sumPV=0,sumV=0,dayDone=false,pair=null,pending=null,peak=cfg.capital,dd=0,fees=0,rejects=0,completed=0,wins=0,netPairs=0,orders=[],curve=[];
  function trade(side,b){if(!b.tradable){rejects++;return false}let p=b.open,q=cfg.q,f=costs(p,q,side,cfg.cost);if(side==='buy'&&cash<round(p*q+f)||side==='sell'&&avail<q){rejects++;return false}if(side==='buy'){cash=round(cash-p*q-f);shares+=q}else{cash=round(cash+p*q-f);shares-=q;avail-=q}fees=round(fees+f);orders.push({ts:b.ts,side,p,q,f});
  if(pair){let result=round((side==='sell'?p-pair.p:pair.p-p)*q-f-pair.f);netPairs=round(netPairs+result);completed++;if(result>0)wins++;pair=null;dayDone=true}else pair={side,p,f};return true}
