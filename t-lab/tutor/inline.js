@@ -9,7 +9,7 @@ const button=(text,fn,cls='')=>{const b=el('button',text,cls);b.type='button';b.
 const stamp=()=>new Date().toISOString();
 const dateKey=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'});
 function read(key){if(failed.has(key))return cache.get(key)||null;try{const d=JSON.parse(localStorage.getItem(prefix+key)||'null');if(d&&Array.isArray(d.entries)){cache.set(key,d);return d}}catch{}return cache.get(key)||null}
-function put(d){cache.set(d.key,d);try{localStorage.setItem(prefix+d.key,JSON.stringify(d));failed.delete(d.key);return true}catch{failed.add(d.key);return false}}
+function put(d){cache.set(d.key,d);try{localStorage.setItem(prefix+d.key,JSON.stringify(d));failed.delete(d.key);window.dispatchEvent(new Event('tlab-mentor-updated'));return true}catch{failed.add(d.key);window.dispatchEvent(new Event('tlab-mentor-updated'));return false}}
 function ensure(c){return read(c.key)||{key:c.key,title:c.title,entries:[],updated:stamp()}}
 function append(c,entry){const d=ensure(c);d.title=c.title;d.entries.push(entry);d.updated=stamp();return put(d)}
 function patch(c,id,props){const d=ensure(c),entry=d.entries.find(x=>x.id===id);if(!entry)return false;Object.assign(entry,props);d.updated=stamp();return put(d)}
@@ -28,9 +28,9 @@ function mount(root,get){
  const send=button('发送给AI导师',()=>submit(false,false),'tlm-main'),off=button('离线提示',()=>submit(true,false)),summ=button('AI总结本案例',()=>submit(false,true)),loc=button('本机学习摘要',()=>{let c=get();if(c){sum.textContent=localSummary(ensure(c));sum.hidden=false}}),exp=button('导出本案例',()=>{let c=get();if(c)download(ensure(c),'t-lab-case-history.json')});
  const controls=el('div','','tlm-row');controls.append(send,off,summ,loc,exp);
  const presetsRow=el('div','','tlm-row');for(const [k,p] of Object.entries(presets)){presetsRow.append(button(modes[k],()=>{mode.value=k;question.value=p;question.focus()}))}
- const storageNote=el('small','历史按案例自动保存在当前浏览器；不跨设备同步。静态 GitHub Pages 只能离线提示；在线AI需要已配置的私有服务。不要输入密钥或个人账户资料。');
- root.append(title,subtitle,chat,presetsRow,mode,question,cl,controls,status,sum,storageNote);
- let active='',drawnUpdated='',drawnLocked=null;
+ const archiveLink=el('a','查看全部案例问答与总结 →');archiveLink.href='../pro/#mentorArchive';const storageNote=el('small','历史按案例自动保存在当前浏览器；不跨设备同步。静态 GitHub Pages 只能离线提示；在线AI需要已配置的私有服务。不要输入密钥或个人账户资料。');
+ root.append(title,subtitle,chat,presetsRow,mode,question,cl,controls,status,sum,archiveLink,storageNote);
+ let active='',drawnUpdated='',drawnLocked=null;window.addEventListener('storage',()=>refresh(true));
  function refresh(force=false){const c=get();if(!c){root.hidden=true;return}root.hidden=false;const d=ensure(c);if(c.key!==active){active=c.key;question.value='';consent.checked=false;sum.hidden=true;status.textContent='';force=true}
  const lock=!!c.locked;subtitle.textContent=c.title+' · '+(lock?'独立测验：作答后可查看导师历史和解析':d.entries.length+'条提问/总结记录');const busy=inflight.has(c.key);send.disabled=off.disabled=summ.disabled=lock||busy;loc.disabled=exp.disabled=lock;mode.disabled=question.disabled=consent.disabled=lock||busy;for(const b of presetsRow.children)b.disabled=lock||busy;
  if(!force&&drawnUpdated===d.updated&&drawnLocked===lock)return;drawnUpdated=d.updated;drawnLocked=lock;chat.replaceChildren();if(lock){chat.append(el('p','独立测验期间不显示以往答案；提交判断后再复盘。','tlm-muted'));sum.hidden=true;return}
@@ -52,7 +52,7 @@ function mount(root,get){
 }
 function dashboard(root){if(!root)return null;root.classList.add('tlm');root.replaceChildren();const title=el('h2','AI学习档案 · 全部案例'),filter=el('input');filter.type='search';filter.placeholder='搜索案例、问题或回答';filter.setAttribute('aria-label','搜索学习档案');const day=el('input');day.type='date';day.setAttribute('aria-label','按北京时间筛选日期');const rows=el('div','','tlm-row'),report=el('div','','tlm-summary'),list=el('div','','tlm-summary-list');rows.append(button('生成本机学习总结',render,'tlm-main'),button('导出全部问答与总结',()=>download(all(),'t-lab-all-mentor-history.json')),button('清除日期筛选',()=>{day.value='';render()}));root.append(title,el('p','按案例或日期复习实际问答。摘要是本地记录统计；AI总结保留在对应案例记录中。','tlm-muted'),filter,day,rows,report,list);
  function render(){let search=filter.value.trim().toLowerCase(),ds=all(),date=day.value;let filtered=ds.map(d=>({...d,entries:d.entries.filter(e=>(!date||dateKey(e.at)===date)&&(!search||(d.title+' '+e.question+' '+(e.answer||'')).toLowerCase().includes(search)))})).filter(d=>d.entries.length);let es=filtered.flatMap(d=>d.entries),q=es.filter(e=>e.mode!=='summary');report.textContent='学习摘要（当前筛选）：'+filtered.length+'个有记录的案例/练习，'+q.length+'次提问，'+q.filter(e=>e.status==='answered').length+'次已回答，'+q.filter(e=>e.status!=='answered').length+'次未完成，'+es.filter(e=>e.mode==='summary'&&e.status==='answered').length+'份AI总结。\n下一步：复习未完成的问题，复述已学知识并重做相关案例。'+(failed.size?'\n部分记录仅在本页内存，请导出。':'');list.replaceChildren();for(const d of filtered){const details=el('details');details.append(el('summary',d.title+' · '+d.entries.length+'条记录'),el('div',localSummary(d),'tlm-summary'));for(const e of d.entries){const item=el('div','','tlm-item');item.append(el('small',new Date(e.at).toLocaleString()+' · '+(modes[e.mode]||e.mode)),el('div','问：'+e.question,'tlm-question'),el('div',e.status==='answered'?'答：'+e.answer:'未完成：'+(e.error||'未收到回答'),'tlm-answer'));details.append(item)}list.append(details)}if(!filtered.length)list.append(el('p','暂无符合条件的问答记录。','tlm-muted'))}
- filter.oninput=day.onchange=render;render();return {refresh:render}
+ filter.oninput=day.onchange=render;window.addEventListener('tlab-mentor-updated',render);window.addEventListener('storage',render);render();return {refresh:render}
 }
 window.TLabMentor={mount,dashboard};
 })();
