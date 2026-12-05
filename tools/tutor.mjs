@@ -8,7 +8,7 @@ export async function tutor(req,res,{key=process.env.DEEPSEEK_API_KEY,model=proc
  if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.headers.host)return send(res,403,{error:'来源不允许'})}catch{return send(res,403,{error:'来源不允许'})}}
  if(!key)return send(res,503,{error:'服务器尚未配置 DEEPSEEK_API_KEY'});
  if(!['deepseek-flash','deepseek-v4-pro'].includes(model))return send(res,503,{error:'模型配置无效'});
- let chunks=[],size=0;try{for await(const chunk of req){const b=Buffer.from(chunk);size+=b.length;if(size>32768){send(res,413,{error:'请求过大'});return}chunks.push(b)}}catch{return send(res,400,{error:'请求无效'})}
+ let chunks=[],size=0;try{for await(const chunk of req){const b=Buffer.from(chunk);size+=b.length;if(size>98304){send(res,413,{error:'请求过大'});return}chunks.push(b)}}catch{return send(res,400,{error:'请求无效'})}
  let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return send(res,400,{error:'JSON无效'})}
  const c=cases.find(c=>c.id===input?.caseId),topic=Object.hasOwn(topics,input?.caseId)?topics[input.caseId]:null,q=input?.question,mode=input?.mode??'explain',history=input?.history??[],context=input?.context??'';
  if((!c&&!topic)||typeof q!=='string'||!q.trim()||q.length>1500||!Object.hasOwn(modes,mode)||typeof context!=='string'||context.length>3000||!Array.isArray(history)||history.length>8||history.some((h,i)=>!h||h.role!==(i%2===0?'user':'assistant')||typeof h.content!=='string'||!h.content.trim()||h.content.length>3000)||history.length%2!==0)return send(res,400,{error:'主题、问题或对话上下文无效'});
